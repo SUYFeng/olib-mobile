@@ -1,0 +1,39 @@
+name: Olib 1.8.0 iOS compatibility build
+
+on:
+  push:
+    branches: [ios-v1.8.0-compat]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      - name: Build and verify IPA
+        run: bash tools/build_ios_180.sh
+
+      - name: Upload IPA and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: olib-v1.8.0-unsigned-ipa
+          path: |
+            build/ipa/olib-v1.8.0-unsigned.ipa
+            build/ipa/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

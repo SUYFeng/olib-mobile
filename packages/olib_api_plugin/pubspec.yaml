@@ -1,0 +1,8 @@
+name: olib_api_plugin
+description: Independent Dart adapter for Olib Mobile 1.8.0.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.10.0
+dependencies:
+  dio: ^5.9.2

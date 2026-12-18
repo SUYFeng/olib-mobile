@@ -35,6 +35,38 @@ class _Transport implements HttpClientAdapter {
 const _login =
     '{"success":1,"user":{"id":7,"name":"test","email":"test@example.invalid","remix_userkey":"fixture"}}';
 void main() {
+  test('profile restores the session only for the selected origin', () async {
+    final transport = _Transport()..body = '{"success":1,"user":{"id":7}}';
+    final api = ZLibraryApi.inMemory(transport);
+    addTearDown(api.close);
+    expect((await api.loginWithToken('7', 'fixture')).success, isTrue);
+    expect(transport.last.headers['Cookie'], contains('remix_userid=7'));
+    expect(transport.last.followRedirects, isFalse);
+    api.setDomain('other.invalid');
+    expect(api.isLoggedIn, isFalse);
+    transport.body = '{"success":1,"books":[]}';
+    await api.getMostPopular();
+    expect(transport.last.uri.host, 'other.invalid');
+    expect(transport.last.headers.containsKey('Cookie'), isFalse);
+    transport.body = '{"success":1,"user":{"id":8}}';
+    expect((await api.loginWithToken('7', 'fixture')).success, isFalse);
+    expect(api.isLoggedIn, isFalse);
+  });
+
+  test('saved books keep pagination, ids and optional fields', () async {
+    final transport = _Transport()
+      ..body = '{"success":1,"books":[{"id":"12","title":"A","year":"2024",'
+          '"_isUserSavedBook":1}],"pagination":{"total_pages":4}}';
+    final api = ZLibraryApi.inMemory(transport);
+    addTearDown(api.close);
+    final result = await api.getUserSaved(page: 2, limit: 15);
+    expect(transport.last.uri.queryParameters['page'], '2');
+    expect(result.meta?['total_pages'], 4);
+    expect(result.data!.single.year, 2024);
+    expect(result.data!.single.isUserSavedBook, isTrue);
+    expect(result.data!.single.id, 12);
+  });
+
   test('health check requires HTTP 200 and numeric success', () async {
     for (final (status, body, expected) in [
       (200, '{"success": 1}', true),

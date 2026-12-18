@@ -159,6 +159,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    _api.clearSession();
     await _storage.clearCredentials();
     state = AuthState();
   }

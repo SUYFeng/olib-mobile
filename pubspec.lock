@@ -592,7 +592,7 @@ packages:
   olib_api_plugin:
     dependency: "direct main"
     description:
-      path: "vendor/olib_api_plugin"
+      path: "packages/olib_api_plugin"
       relative: true
     source: path
     version: "1.0.0"
