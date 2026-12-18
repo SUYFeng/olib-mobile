@@ -57,7 +57,8 @@ keystore_base64.txt
 /ios/.symlinks/
 /ios/Flutter/Flutter.framework
 /ios/Flutter/Flutter.podspec
-/ios/Runner.xcworkspace/
+/ios/Runner.xcworkspace/*
+!/ios/Runner.xcworkspace/contents.xcworkspacedata
 
 # Generated files
 *.freezed.dart
