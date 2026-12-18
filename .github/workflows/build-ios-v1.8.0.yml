@@ -41,8 +41,14 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Build and verify IPA
-        run: bash tools/build_ios_180.sh
+      - name: Resolve Flutter packages and test on macOS
+        run: bash tools/build_ios_180.sh --prepare-only
+
+      - name: Build iOS device application
+        run: flutter build ios --release --no-codesign
+
+      - name: Package and verify IPA
+        run: bash tools/build_ios_180.sh --package-only
 
       - name: Upload IPA and checksum
         uses: actions/upload-artifact@v4

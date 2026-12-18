@@ -9,12 +9,15 @@ for file in pubspec.yaml lib/olib_api_plugin.dart; do
     exit 66
   fi
 done
-flutter --version
-xcodebuild -version
-flutter config --no-enable-swift-package-manager
-flutter pub get
-flutter test -r expanded test/utils/library_protocol_test.dart test/utils/zlibrary_sort_test.dart test/utils/compat_download_test.dart
-flutter build ios --release --no-codesign
+if [[ "${1:-}" != "--package-only" ]]; then
+  flutter --version
+  xcodebuild -version
+  flutter config --enable-swift-package-manager
+  flutter pub get
+  flutter test -r expanded test/utils/library_protocol_test.dart test/utils/zlibrary_sort_test.dart test/utils/compat_download_test.dart
+  if [[ "${1:-}" == "--prepare-only" ]]; then exit 0; fi
+  flutter build ios --release --no-codesign
+fi
 app=build/ios/iphoneos/Runner.app
 test -s "$app/Runner"
 lipo "$app/Runner" -verify_arch arm64
