@@ -13,7 +13,7 @@ flutter --version
 xcodebuild -version
 flutter config --no-enable-swift-package-manager
 flutter pub get
-flutter test -r expanded test/utils/library_protocol_test.dart test/utils/zlibrary_sort_test.dart
+flutter test -r expanded test/utils/library_protocol_test.dart test/utils/zlibrary_sort_test.dart test/utils/compat_download_test.dart
 flutter build ios --release --no-codesign
 app=build/ios/iphoneos/Runner.app
 test -s "$app/Runner"
