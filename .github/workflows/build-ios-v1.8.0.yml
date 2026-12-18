@@ -9,8 +9,24 @@ permissions:
   contents: read
 
 jobs:
+  check-flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test -r expanded test/utils/library_protocol_test.dart test/utils/zlibrary_sort_test.dart test/utils/compat_download_test.dart
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
+
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - name: Check out the app
